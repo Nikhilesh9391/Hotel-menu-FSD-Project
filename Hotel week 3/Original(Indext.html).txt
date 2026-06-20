@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Hotel Menu</title>
+</head>
+
+<body>
+
+    <h1 align="center">Hotel Hell</h1>
+    <hr>
+
+    <!-- OUTER CONTAINER (centers everything like Swiggy) -->
+    <table align="center" width="70%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td>
+
+                <!-- INNER CONTENT TABLE -->
+                <table width="100%" cellpadding="20" cellspacing="0" border="0">
+
+                    <!-- BIRYANI -->
+                    <tr>
+                        <td width="40%" align="center">
+                            <img src="Images/biryani2.jpeg" style="width:300px; height:180px; object-fit:cover;">
+                        </td>
+                        <td width="60%">
+                            <h1>Biryani</h1>
+                            <ul>
+                                <li><a href="biryani_chicken.html">Chicken Biryani</a></li>
+                                <li><a href="biryani_veg.html">Veg Biryani</a></li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <hr>
+                        </td>
+                    </tr>
+
+                    <!-- PIZZA -->
+                    <tr>
+                        <td align="center">
+                            <img src="Images/pizza2.jpg" style="width:280px; height:300px; object-fit:cover;">
+                        </td>
+                        <td>
+                            <h1>Pizza</h1>
+                            <ul>
+                                <li><a href="pizza_margherita.html">Margherita Pizza</a></li>
+                                <li><a href="pizza_farmhouse.html">Farmhouse Pizza</a></li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <hr>
+                        </td>
+                    </tr>
+
+                    <!-- SANDWICH -->
+                    <tr>
+                        <td align="center">
+                            <img src="Images/sandwich2.jpeg" style="width:280px; height:180px; object-fit:cover;">
+                        </td>
+                        <td>
+                            <h1>Sandwich</h1>
+                            <ul>
+                                <li><a href="sandwich_grilled.html">Grilled Sandwich</a></li>
+                                <li><a href="sandwich_club.html">Club Sandwich</a></li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <hr>
+                        </td>
+                    </tr>
+
+                    <!-- ICE CREAM -->
+                    <tr>
+                        <td align="center">
+                            <img src="Images/icecream.jpg" style="width:260px; height:200px; object-fit:cover;">
+                        </td>
+                        <td>
+                            <h1>Ice Cream</h1>
+                            <ul>
+                                <li><a href="icecream_vanilla.html">Vanilla Ice Cream</a></li>
+                                <li><a href="icecream_chocolate.html">Chocolate Ice Cream</a></li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+
+</html>

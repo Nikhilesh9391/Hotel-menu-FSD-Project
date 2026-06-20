@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veg Biryanis - Bhimavaram Naatu Ruchulu</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Raleway:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0D3B2E;
+            min-height: 100vh;
+        }
+
+        /* Cart Button - Fixed Top Right */
+        .cart-button {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #FFB84D, #FFA726);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-family: 'Raleway', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 184, 77, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 184, 77, 0.6);
+        }
+
+        .cart-count {
+            background: #FFFFFF;
+            color: #FFB84D;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Cart Modal */
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cart-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translate(-50%, -60%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+        }
+
+        .cart-header {
+            background: linear-gradient(135deg, #0D3B2E, #1A5C47);
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-cart:hover {
+            transform: rotate(90deg);
+        }
+
+        .cart-items {
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #F9F9F9;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            background: #F0F0F0;
+            transform: translateX(5px);
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2D1810;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: #FFB84D;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .quantity-btn {
+            background: #FFB84D;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #FFA726;
+            transform: scale(1.1);
+        }
+
+        .quantity {
+            font-weight: 600;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background: #DC3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #C82333;
+            transform: scale(1.05);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-cart-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .cart-footer {
+            background: #F9F9F9;
+            padding: 20px 25px;
+            border-radius: 0 0 20px 20px;
+            border-top: 2px solid #E0E0E0;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #2D1810;
+        }
+
+        .total-amount {
+            color: #FFB84D;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #2E7D32, #388E3C);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-family: 'Raleway', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, #1B5E20, #2E7D32);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .checkout-btn:disabled {
+            background: #CCC;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Bill Modal */
+        .bill-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+        }
+
+        .bill-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .bill-header {
+            background: linear-gradient(135deg, #FFB84D, #FFA726);
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        .bill-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .bill-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .bill-body {
+            padding: 25px;
+        }
+
+        .bill-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #E0E0E0;
+        }
+
+        .bill-item:last-child {
+            border-bottom: none;
+        }
+
+        .bill-item-name {
+            flex: 1;
+        }
+
+        .bill-item-qty {
+            margin: 0 15px;
+            color: #666;
+        }
+
+        .bill-item-price {
+            font-weight: 600;
+            color: #FFB84D;
+        }
+
+        .bill-summary {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #E0E0E0;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .bill-total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2D1810;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #FFB84D;
+        }
+
+        .bill-total .total-amount {
+            color: #FFB84D;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .bill-footer {
+            padding: 20px 25px;
+            background: #F9F9F9;
+            border-radius: 0 0 20px 20px;
+            text-align: center;
+        }
+
+        .bill-footer p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .close-bill-btn {
+            background: linear-gradient(135deg, #0D3B2E, #1A5C47);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-family: 'Raleway', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-bill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 59, 46, 0.4);
+        }
+
+        /* Hero Section with Background Image */
+        .hero-section {
+            position: relative;
+            height: 400px;
+            background-image: url('Images/veg biryani 2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow: hidden;
+        }
+
+        /* Blur Overlay */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 59, 46, 0.75);
+            backdrop-filter: blur(3px);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding-top: 120px;
+            color: white;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 800;
+            color: #FFB84D;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.7);
+            letter-spacing: 2px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Raleway', sans-serif;
+            font-size: clamp(16px, 3vw, 22px);
+            color: #FFFFFF;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            z-index: 3;
+            padding: 12px 28px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #0D3B2E;
+            text-decoration: none;
+            border-radius: 30px;
+            font-family: 'Raleway', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: #FFB84D;
+            color: #FFFFFF;
+            transform: translateX(-5px);
+            box-shadow: 0 6px 20px rgba(255, 184, 77, 0.4);
+        }
+
+        .back-btn::before {
+            content: '← ';
+            font-size: 18px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: -80px auto 0;
+            padding: 0 40px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        /* Menu Card */
+        .menu-card {
+            background: linear-gradient(to bottom right, #FFFFFF, #FFFEF9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card Image Container */
+        .card-image-container {
+            position: relative;
+            height: 320px;
+            overflow: hidden;
+        }
+
+        .card-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .menu-card:hover .card-image-container img {
+            transform: scale(1.1);
+        }
+
+        /* Veg Badge */
+        .veg-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(46, 125, 50, 0.95);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .veg-badge::before {
+            content: '🌱 ';
+            font-size: 14px;
+        }
+
+        /* Special Biryani Badge */
+        .special-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #FFB84D, #FFA726);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(255, 184, 77, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Card Content */
+        .card-content {
+            padding: 30px;
+        }
+
+        .dish-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #2D1810;
+            margin-bottom: 12px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .dish-name::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 70px;
+            height: 3px;
+            background: linear-gradient(to right, #FFB84D, transparent);
+            border-radius: 2px;
+        }
+
+        .section-heading {
+            font-family: 'Raleway', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2E7D32;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .description {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 18px;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ingredients-list li {
+            background: linear-gradient(135deg, #F1F8F4, #E8F5E9);
+            color: #2E7D32;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #A5D6A7;
+            transition: all 0.3s ease;
+        }
+
+        .ingredients-list li:hover {
+            background: linear-gradient(135deg, #2E7D32, #388E3C);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+        }
+
+        /* Rice Icon for Biryani */
+        .ingredients-list li:first-child::before {
+            content: '🍚 ';
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #F0F0F0;
+        }
+
+        .price {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #FFB84D;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #2E7D32, #388E3C);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Raleway', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .order-btn:hover {
+            background: linear-gradient(135deg, #1B5E20, #2E7D32);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        /* Success Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, #2E7D32, #388E3C);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+            z-index: 1000;
+            display: none;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cart-button {
+                top: 15px;
+                right: 15px;
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 0 20px 40px;
+                margin-top: -60px;
+            }
+
+            .back-btn {
+                left: 20px;
+                top: 20px;
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .hero-section {
+                height: 300px;
+            }
+
+            .hero-content {
+                padding-top: 90px;
+            }
+
+            .card-image-container {
+                height: 260px;
+            }
+
+            .card-content {
+                padding: 25px;
+            }
+
+            .dish-name {
+                font-size: 26px;
+            }
+
+            .price {
+                font-size: 28px;
+            }
+
+            .notification {
+                right: 15px;
+                top: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-grid {
+                gap: 25px;
+            }
+
+            .ingredients-list {
+                gap: 8px;
+            }
+
+            .ingredients-list li {
+                font-size: 13px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Cart Button - Fixed Top Right -->
+    <button class="cart-button" onclick="openCart()">
+        🛒 Cart
+        <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>Your Cart</h2>
+                <button class="close-cart" onclick="closeCart()">×</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <div class="empty-cart">
+                    <div class="empty-cart-icon">🛒</div>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="cart-footer" id="cartFooter" style="display: none;">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span class="total-amount" id="totalAmount">₹0</span>
+                </div>
+                <button class="checkout-btn" onclick="generateBill()">Generate Bill</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill Modal -->
+    <div class="bill-modal" id="billModal">
+        <div class="bill-content">
+            <div class="bill-header">
+                <h2>BILL</h2>
+                <p>Bhimavaram Naatu Ruchulu</p>
+            </div>
+            <div class="bill-body" id="billBody"></div>
+            <div class="bill-footer">
+                <p>Thank you for your order! 🙏</p>
+                <button class="close-bill-btn" onclick="closeBill()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div class="notification" id="notification">
+        ✅ Item added to cart!
+    </div>
+
+    <!-- Hero Section with Background -->
+    <div class="hero-section">
+        <a href="index.html" class="back-btn">Back to Menu</a>
+        
+        <div class="hero-content">
+            <h1 class="hero-title">Veg Biryanis</h1>
+            <p class="hero-subtitle">Aromatic Rice Delicacies</p>
+        </div>
+    </div>
+
+    <!-- Menu Container -->
+    <div class="container">
+        <div class="menu-grid">
+            
+            <!-- Mushroom Biryani Card -->
+            <div class="menu-card">
+                <div class="card-image-container">
+                    <img src="Images/mushroom_biryani.jpg" alt="Mushroom Biryani">
+                    <span class="veg-badge">VEG</span>
+                    <span class="special-badge">POPULAR</span>
+                </div>
+                <div class="card-content">
+                    <h2 class="dish-name">Mushroom Biryani</h2>
+                    
+                    <h3 class="section-heading">Description</h3>
+                    <p class="description">
+                        Delicious veg biryani cooked with fresh mushrooms and aromatic spices.
+                        A perfect blend of fragrant basmati rice with earthy mushroom flavors
+                        that will tantalize your taste buds!
+                    </p>
+
+                    <h3 class="section-heading">Ingredients</h3>
+                    <ul class="ingredients-list">
+                        <li>Basmati Rice</li>
+                        <li>Mushrooms</li>
+                        <li>Spices</li>
+                        <li>Onions</li>
+                    </ul>
+
+                    <div class="price-container">
+                        <span class="price">₹210</span>
+                        <button class="order-btn" onclick="addToCart('Mushroom Biryani', 210)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paneer Biryani Card -->
+            <div class="menu-card">
+                <div class="card-image-container">
+                    <img src="Images/paneer_biryani.jpg" alt="Paneer Biryani">
+                    <span class="veg-badge">VEG</span>
+                    <span class="special-badge">CHEF'S SPECIAL</span>
+                </div>
+                <div class="card-content">
+                    <h2 class="dish-name">Paneer Biryani</h2>
+                    
+                    <h3 class="section-heading">Description</h3>
+                    <p class="description">
+                        Flavorful biryani made with soft paneer cubes and aromatic spices.
+                        Each grain of rice is infused with rich flavors, making this
+                        a delightful vegetarian treat!
+                    </p>
+
+                    <h3 class="section-heading">Ingredients</h3>
+                    <ul class="ingredients-list">
+                        <li>Basmati Rice</li>
+                        <li>Paneer</li>
+                        <li>Spices</li>
+                        <li>Onions</li>
+                    </ul>
+
+                    <div class="price-container">
+                        <span class="price">₹220</span>
+                        <button class="order-btn" onclick="addToCart('Paneer Biryani', 220)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Cart functionality
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cartCount');
+            const cartItems = document.getElementById('cartItems');
+            const cartFooter = document.getElementById('cartFooter');
+            const totalAmount = document.getElementById('totalAmount');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Your cart is empty</p>
+                    </div>
+                `;
+                cartFooter.style.display = 'none';
+            } else {
+                let itemsHTML = '';
+                let total = 0;
+
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+
+                    itemsHTML += `
+                        <div class="cart-item">
+                            <div class="item-details">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-price">₹${item.price} each</div>
+                            </div>
+                            <div class="item-actions">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="decreaseQuantity(${index})">−</button>
+                                    <span class="quantity">${item.quantity}</span>
+                                    <button class="quantity-btn" onclick="increaseQuantity(${index})">+</button>
+                                </div>
+                                <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                cartItems.innerHTML = itemsHTML;
+                totalAmount.textContent = `₹${total}`;
+                cartFooter.style.display = 'block';
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            updateCartDisplay();
+            showNotification(name);
+        }
+
+        function increaseQuantity(index) {
+            cart[index].quantity++;
+            updateCartDisplay();
+        }
+
+        function decreaseQuantity(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity--;
+            } else {
+                removeItem(index);
+            }
+            updateCartDisplay();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function openCart() {
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function generateBill() {
+            if (cart.length === 0) return;
+
+            const billBody = document.getElementById('billBody');
+            let billHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                billHTML += `
+                    <div class="bill-item">
+                        <span class="bill-item-name">${item.name}</span>
+                        <span class="bill-item-qty">× ${item.quantity}</span>
+                        <span class="bill-item-price">₹${itemTotal}</span>
+                    </div>
+                `;
+            });
+
+            const gst = Math.round(subtotal * 0.05);
+            const total = subtotal + gst;
+
+            billHTML += `
+                <div class="bill-summary">
+                    <div class="bill-row">
+                        <span>Subtotal:</span>
+                        <span>₹${subtotal}</span>
+                    </div>
+                    <div class="bill-row">
+                        <span>GST (5%):</span>
+                        <span>₹${gst}</span>
+                    </div>
+                    <div class="bill-row bill-total">
+                        <span>Total:</span>
+                        <span class="total-amount">₹${total}</span>
+                    </div>
+                </div>
+            `;
+
+            billBody.innerHTML = billHTML;
+            document.getElementById('billModal').style.display = 'block';
+        }
+
+        function closeBill() {
+            document.getElementById('billModal').style.display = 'none';
+        }
+
+        function showNotification(itemName) {
+            const notification = document.getElementById('notification');
+            notification.textContent = `✅ ${itemName} added to cart!`;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        updateCartDisplay();
+
+        window.onclick = function(event) {
+            const cartModal = document.getElementById('cartModal');
+            const billModal = document.getElementById('billModal');
+            if (event.target === cartModal) closeCart();
+            if (event.target === billModal) closeBill();
+        }
+    </script>
+</body>
+</html>
